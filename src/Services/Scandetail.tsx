@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
 import HeaderAndValue from "../ReusedCompontets/HeaderAndValue"
 import { useNavigate } from "react-router-dom";
+import {
+  FAILURE_REASON_OPTIONS,
+  ModuleStatusItem,
+  SCAN_ENDED_OPTIONS,
+  failureReasonLabel,
+  scanEndedLabel,
+  systemsSummary,
+} from "../Compontens/ScanDetails/scanOutcome";
 
 interface DecodedArrayItem {
   pid: string;
@@ -41,6 +49,8 @@ interface ScanItem {
   decodedArray: DecodedArrayItem[] | null;
   vinResArray?: ScanResItem[] | null;
   bluetooth_device?: string;
+  module_status?: ModuleStatusItem[] | null;
+  failure_reason?: string | null;
 }
 
 interface Filters {
@@ -53,7 +63,15 @@ interface Filters {
   scan_end_time: string;
   type: string;
   app_version: string;
+  scan_ended: string;
+  failure_reason: string;
 }
+
+// Filters shown as dropdowns instead of text boxes
+const SELECT_FILTERS: Partial<Record<keyof Filters, { placeholder: string; options: { value: string; label: string }[] }>> = {
+  scan_ended: { placeholder: 'Scan ended: any', options: SCAN_ENDED_OPTIONS },
+  failure_reason: { placeholder: 'Failure reason: any', options: FAILURE_REASON_OPTIONS },
+};
 
 const ITEMS_PER_PAGE = 30;
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ;
@@ -72,6 +90,8 @@ const Scandetail = () => {
     scan_end_time: '',
     type: '',
     app_version: '',
+    scan_ended: '',
+    failure_reason: '',
   });
   
   // Initialize page from sessionStorage
@@ -156,6 +176,8 @@ const Scandetail = () => {
           'License Plate': scan.license_plate,
           'VIN': scan.vin,
           'Scan Ended': scan.scan_ended,
+          'Failure Reason': failureReasonLabel(scan.failure_reason) ?? '',
+          'Systems': systemsSummary(scan.module_status) ?? '',
           'Make': scan.make,
           'Country': scan.country_id,
           'Function': scan.function,
@@ -349,6 +371,8 @@ const Scandetail = () => {
         functiones: scan.function,
         type: scan.type,
         bluetooth_device: scan.bluetooth_device,
+        module_status: scan.module_status,
+        failure_reason: scan.failure_reason,
       },
     });
   };
@@ -368,7 +392,24 @@ const Scandetail = () => {
             }}
           >
             <div className="flex flex-wrap gap-4">
-              {Object.keys(filters).map((key) => (
+              {Object.keys(filters).map((key) => {
+                const select = SELECT_FILTERS[key as keyof Filters];
+                if (select) {
+                  return (
+                    <select
+                      key={`filter-${key}`}
+                      className="border border-gray-300 px-4 py-2 rounded-md w-52 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      value={filters[key as keyof Filters]}
+                      onChange={(e) => handleFilterChange(key as keyof Filters, e.target.value)}
+                    >
+                      <option value="">{select.placeholder}</option>
+                      {select.options.map((o) => (
+                        <option key={o.value} value={o.value}>{o.label}</option>
+                      ))}
+                    </select>
+                  );
+                }
+                return (
                 <input
                   key={`filter-${key}`}
                   type={
@@ -385,7 +426,8 @@ const Scandetail = () => {
                     handleFilterChange(key as keyof Filters, e.target.value)
                   }
                 />
-              ))}
+                );
+              })}
 
               <button
                 type="submit"
@@ -422,6 +464,8 @@ const Scandetail = () => {
             <HeaderAndValue header={true} Title="License Plate" />
             <HeaderAndValue header={true} Title="VIN" />
             <HeaderAndValue header={true} Title="Scan Ended" />
+            <HeaderAndValue header={true} Title="Failure Reason" />
+            <HeaderAndValue header={true} Title="Systems" />
             <HeaderAndValue header={true} Title="Make" />
             <HeaderAndValue header={true} Title="Country" />
             <HeaderAndValue header={true} Title="Funtion" />
@@ -441,7 +485,11 @@ const Scandetail = () => {
               <HeaderAndValue Title={scan.model} />
               <HeaderAndValue Title={scan.license_plate} />
               <HeaderAndValue Title={scan.vin} />
-              <HeaderAndValue Title={scan.scan_ended} />
+              <td className={`border px-4 py-2 ${scan.scan_ended === 'Automatic_failure' ? 'text-red-600 font-medium' : ''}`}>
+                {scanEndedLabel(scan.scan_ended)}
+              </td>
+              <HeaderAndValue Title={failureReasonLabel(scan.failure_reason)} />
+              <HeaderAndValue Title={systemsSummary(scan.module_status)} />
               <HeaderAndValue Title={scan.make} />
               <HeaderAndValue Title={scan.country_id} />
               <HeaderAndValue Title={scan.function} />

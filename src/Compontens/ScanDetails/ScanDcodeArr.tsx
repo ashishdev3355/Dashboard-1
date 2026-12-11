@@ -1,6 +1,14 @@
 import React from 'react';
 import RowAndTitle from '../..//ReusedCompontets/RowAndTitile';
 import HeaderAndValue from '../..//ReusedCompontets/HeaderAndValue';
+import {
+  ModuleStatusItem,
+  failureReasonLabel,
+  moduleStatusClass,
+  moduleStatusLabel,
+  scanEndedLabel,
+  systemsSummary,
+} from './scanOutcome';
 
 interface DecodedArrayItem {
   pid: string;
@@ -43,6 +51,8 @@ interface ScanProps {
   functiones: string;
   type: string;
   bluetooth_device?: string;
+  module_status?: ModuleStatusItem[] | null;
+  failure_reason?: string | null;
 }
 
 const ScanDcodeArr: React.FC<ScanProps> = ({
@@ -58,7 +68,9 @@ const ScanDcodeArr: React.FC<ScanProps> = ({
   functiones,
   type,
   scan_ended,
-  bluetooth_device
+  bluetooth_device,
+  module_status,
+  failure_reason
 }) => {
   const calculateDuration = () => {
     const start = new Date(start_time);
@@ -96,14 +108,49 @@ const ScanDcodeArr: React.FC<ScanProps> = ({
             </tr>
             <tr>
               <RowAndTitle title="Scan Duration" value={calculateDuration()} />
-              <RowAndTitle title="Scan Ended" value={scan_ended} />
+              <RowAndTitle title="Scan Ended" value={scanEndedLabel(scan_ended)} />
             </tr>
             <tr>
               <RowAndTitle title="Row Count" value={ScanArray?.length || 0} />
               <RowAndTitle title="VIN" value={vin || 'N/A'} />
             </tr>
+            <tr>
+              <RowAndTitle title="Failure Reason" value={failureReasonLabel(failure_reason) ?? '-'} />
+              <RowAndTitle title="Systems" value={systemsSummary(module_status) ?? 'Not recorded'} />
+            </tr>
           </tbody>
         </table>
+      </section>
+
+      {/* Per-system status (app 1.2.21+) */}
+      <section className="mb-10">
+        <h2 className="text-xl font-semibold mb-3">Systems</h2>
+        {Array.isArray(module_status) && module_status.length > 0 ? (
+          <table className="table-auto w-full border border-collapse text-left">
+            <thead className="bg-gray-100">
+              <tr>
+                <HeaderAndValue header={true} Title="System" />
+                <HeaderAndValue header={true} Title="Status" />
+                <HeaderAndValue header={true} Title="Faults" />
+              </tr>
+            </thead>
+            <tbody>
+              {module_status.map((m, idx) => (
+                <tr key={`${m.module}-${idx}`} className="hover:bg-gray-50">
+                  <HeaderAndValue Title={m.module} />
+                  <td className="border px-4 py-2">
+                    <span className={`px-2 py-0.5 rounded text-xs font-medium ${moduleStatusClass(m.status)}`}>
+                      {moduleStatusLabel(m.status)}
+                    </span>
+                  </td>
+                  <HeaderAndValue Title={m.status === 'communicated' ? m.faults ?? 0 : '-'} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="text-gray-500 italic">Not recorded for this scan (app older than 1.2.21, or not a full scan).</p>
+        )}
       </section>
 
       {/* Decoded Fault Codes Section */}

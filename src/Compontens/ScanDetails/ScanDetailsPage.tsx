@@ -6,7 +6,7 @@ import ScanDcodeArr from "./ScanDcodeArr";
 const ScanDetailPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { ScanArray, DecodeArray, VinArray, vin, start_time, end_time, license_plate, email, App_version, scan_ended, functiones, type, bluetooth_device } = location.state || {};
+  const { ScanArray, DecodeArray, VinArray, vin, start_time, end_time, license_plate, email, App_version, scan_ended, functiones, type, bluetooth_device, module_status, failure_reason } = location.state || {};
 
   useEffect(() => {
     console.log('🔵 Details page mounted');
@@ -58,6 +58,8 @@ const ScanDetailPage = () => {
         functiones={functiones} 
         type={type} 
         bluetooth_device={bluetooth_device} 
+        module_status={module_status}
+        failure_reason={failure_reason}
       />
     </div>
   );
