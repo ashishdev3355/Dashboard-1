@@ -152,6 +152,9 @@ export const blogService = {
     return res.json();
   },
 
+  // Full address of an uploaded image, so it also works on obdsmart.com
+  imageUrl: (path: string): string => (path.startsWith('/uploads') ? getUrl(path.slice(1)) : path),
+
   // Upload blog image
   uploadImage: async (file: File): Promise<{ message: string; imageUrl: string; filename: string }> => {
     const formData = new FormData();

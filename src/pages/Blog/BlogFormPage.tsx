@@ -18,6 +18,8 @@ import {
   Calendar
 } from 'lucide-react';
 import { blogService, type BlogData } from '../../Services/blogService';
+import BlogEditor from './BlogEditor';
+import { shrinkPhoto, tidyBlogText } from './blogText';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/';
 
@@ -52,6 +54,7 @@ export default function BlogFormPage() {
   // Form State
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
+  const [slugEdited, setSlugEdited] = useState(false);
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [readingTime, setReadingTime] = useState('5 min read');
   const [excerpt, setExcerpt] = useState('');
@@ -77,7 +80,7 @@ export default function BlogFormPage() {
   // Auto-generate slug from title in Create mode
   const handleTitleChange = (val: string) => {
     setTitle(val);
-    if (!isEditMode && !slug) {
+    if (!isEditMode && !slugEdited) {
       setSlug(
         val
           .toLowerCase()
@@ -141,7 +144,7 @@ export default function BlogFormPage() {
     setUploadingImage(true);
     setError(null);
     try {
-      const res = await blogService.uploadImage(file);
+      const res = await blogService.uploadImage(await shrinkPhoto(file));
       setFeaturedImage(res.imageUrl);
     } catch (err: any) {
       setError(err.message || 'Image upload failed');
@@ -173,13 +176,18 @@ export default function BlogFormPage() {
       return;
     }
 
+    if (!content.trim()) {
+      setError('Article text is required.');
+      return;
+    }
+
     const payload: Partial<BlogData> = {
       title: title.trim(),
       slug: slug.trim() || title.trim().toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-'),
       category,
       readingTime: readingTime.trim() || '5 min read',
       excerpt: excerpt.trim(),
-      content: content.trim(),
+      content: tidyBlogText(content),
       featured,
       published,
       publishedDate: publishedDate.trim(),
@@ -311,7 +319,10 @@ export default function BlogFormPage() {
                 required
                 placeholder="e.g. diagnosing-abs-faults-bs6-bikes"
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => {
+                  setSlug(e.target.value);
+                  setSlugEdited(e.target.value !== '');
+                }}
                 className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"
               />
               <p className="text-[11px] text-gray-500 mt-1">
@@ -399,18 +410,11 @@ export default function BlogFormPage() {
             {/* Full Markdown Content */}
             <div>
               <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                Full Article Content (Markdown) <span className="text-red-500">*</span>
+                Full Article Content <span className="text-red-500">*</span>
               </label>
-              <textarea
-                rows={12}
-                required
-                placeholder="Write article in Markdown. Supports headings (###), subheadings (####), tables, code blocks, lists, and bold text..."
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm font-mono leading-relaxed focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              />
+              <BlogEditor value={content} onChange={setContent} onError={setError} />
               <p className="text-[11px] text-gray-500 mt-1">
-                Tip: You can use standard Markdown like <code className="bg-gray-100 px-1 rounded">### Major Heading</code>, <code className="bg-gray-100 px-1 rounded">- Bullet points</code>, <code className="bg-gray-100 px-1 rounded">1. Numbered lists</code>, or Markdown tables.
+                Check the Preview tab before publishing. Photos placed one after another appear side by side; the text in [ ] is the photo's caption.
               </p>
             </div>
           </div>
