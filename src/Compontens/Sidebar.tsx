@@ -28,6 +28,7 @@ const menuItems: MenuItem[] = [
   { label: "Fault Code Solutions", path: "/FaultCodeSolutions" },
   { label: "Fault Code Causes", path: "/FaultCodeCauses" },
   { label: "Fault Code List", path: "/FaultCodeList" },
+  { label: "Fault Code Coverage", path: "/FaultCodeCoverage" },
   { label: "Update commands", path: "/Updatecommand" },
   { label: "Fault Codes Uploader", path: "/FaultCodesUploader" },
   { label: "Activation Codes Uploader", path: "/ActivationCodesUploader" },
@@ -36,7 +37,7 @@ const menuItems: MenuItem[] = [
 
 function Sidebar() {
   const role_id = localStorage.getItem("role_id");
-  const adminOnlyPaths = ["/AdminUsers", "/UserVehicles"];
+  const adminOnlyPaths = ["/AdminUsers", "/UserVehicles", "/FaultCodeCoverage"];
   const filteredMenuItems = menuItems.filter(item => !adminOnlyPaths.includes(item.path) || role_id === "1");
 
   return (

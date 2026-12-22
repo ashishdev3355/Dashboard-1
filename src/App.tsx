@@ -27,6 +27,7 @@ import FaultCodeSymptoms from "./Services/FaultCodeSymptoms.tsx";
 import FaultCodeSolutions from "./Services/FaultCodeSolutions.tsx";
 import FaultCodeCauses from "./Services/FaultCodeCauses.tsx";
 import FaultCodeList from "./Services/FaultCodeList.tsx";
+import FaultCodeCoverage from "./Services/FaultCodeCoverage.tsx";
 import ProductListPage from "./pages/Products/ProductListPage.tsx";
 import ProductFormPage from "./pages/Products/ProductFormPage.tsx";
 import BlogListPage from "./pages/Blog/BlogListPage.tsx";
@@ -80,6 +81,7 @@ function App() {
           <Route path="FaultCodeSolutions" element={<FaultCodeSolutions />} />
           <Route path="FaultCodeCauses" element={<FaultCodeCauses />} />
           <Route path="FaultCodeList" element={<FaultCodeList />} />
+          <Route path="FaultCodeCoverage" element={<FaultCodeCoverage />} />
         </Route>
       </Routes>
     </BrowserRouter>
