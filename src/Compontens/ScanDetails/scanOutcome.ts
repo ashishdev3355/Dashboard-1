@@ -19,6 +19,11 @@ export const FAILURE_REASON_OPTIONS = [
   { value: 'adapter_garbled', label: 'Adapter replies garbled' },
   { value: 'adapter_lost', label: 'Adapter disconnected' },
   { value: 'nothing_sent', label: "Scan didn't start" },
+  { value: 'adapter_engine_only', label: 'Adapter reads engine only' },
+  // Unfinished scans (Stopped by user)
+  { value: 'left_screen', label: 'Left the scan screen' },
+  { value: 'app_closed', label: 'App closed during scan' },
+  { value: 'stopped_early', label: 'Stopped before any reply' },
 ];
 
 const MODULE_STATUS_LABELS: Record<string, string> = {

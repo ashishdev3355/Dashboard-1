@@ -80,18 +80,27 @@ const Scandetail = () => {
   const [scans, setScans] = useState<ScanItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState<Filters>({
-    email: '',
-    make: '',
-    model: '',
-    license_plate: '',
-    country_id: '',
-    scan_start_time: '',
-    scan_end_time: '',
-    type: '',
-    app_version: '',
-    scan_ended: '',
-    failure_reason: '',
+  // Filters come back from sessionStorage after returning from a scan's details
+  const [filters, setFilters] = useState<Filters>(() => {
+    const empty: Filters = {
+      email: '',
+      make: '',
+      model: '',
+      license_plate: '',
+      country_id: '',
+      scan_start_time: '',
+      scan_end_time: '',
+      type: '',
+      app_version: '',
+      scan_ended: '',
+      failure_reason: '',
+    };
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('scanDetailFilters') || '{}');
+      return { ...empty, ...saved };
+    } catch {
+      return empty;
+    }
   });
   
   // Initialize page from sessionStorage
@@ -117,6 +126,8 @@ const Scandetail = () => {
         limit: ITEMS_PER_PAGE.toString(),
         ...filters,
       });
+      // Remember the filters used for this list, so Back from details keeps them
+      sessionStorage.setItem('scanDetailFilters', JSON.stringify(filters));
       const token =  localStorage.getItem("token");
       const response = await fetch(`${API_BASE_URL}api/ScanDetail?${params.toString()}`,{
          headers: {
