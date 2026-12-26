@@ -18,7 +18,10 @@ export const FAILURE_REASON_OPTIONS = [
   { value: 'can_error', label: 'CAN bus error' },
   { value: 'adapter_garbled', label: 'Adapter replies garbled' },
   { value: 'adapter_lost', label: 'Adapter disconnected' },
-  { value: 'nothing_sent', label: "Scan didn't start" },
+  { value: 'nothing_sent', label: "Scan didn't start (adapter)" },
+  { value: 'command_fetch_failed', label: "Couldn't load commands" },
+  { value: 'clear_not_confirmed', label: 'Clear not confirmed' },
+  { value: 'clear_refused', label: 'Clear refused by car' },
   { value: 'adapter_engine_only', label: 'Adapter reads engine only' },
   // Unfinished scans (Stopped by user)
   { value: 'left_screen', label: 'Left the scan screen' },

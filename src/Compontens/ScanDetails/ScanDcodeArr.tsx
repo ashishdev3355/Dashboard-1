@@ -26,6 +26,9 @@ interface ScanResItem {
   pid: string;
   protocol: string;
   system: string;
+  // Live data rows: the parameter read with this command and the value the app showed
+  parameterName?: string;
+  decodedValue?: string;
 }
 
 interface VinResItem {
@@ -72,6 +75,8 @@ const ScanDcodeArr: React.FC<ScanProps> = ({
   module_status,
   failure_reason
 }) => {
+  // Live data sessions: show which parameter each reply was for and its value
+  const hasLiveValues = !!ScanArray?.some((item) => item.parameterName || item.decodedValue);
   const calculateDuration = () => {
     const start = new Date(start_time);
     const end = new Date(end_time);
@@ -235,6 +240,8 @@ const ScanDcodeArr: React.FC<ScanProps> = ({
                 <HeaderAndValue header={true} Title="System" />
                 <HeaderAndValue header={true} Title="PID" />
                 <HeaderAndValue header={true} Title="Data" />
+                {hasLiveValues && <HeaderAndValue header={true} Title="Parameter" />}
+                {hasLiveValues && <HeaderAndValue header={true} Title="Value" />}
                 <HeaderAndValue header={true} Title="Header" />
                 <HeaderAndValue header={true} Title="Protocol" />
                 <HeaderAndValue header={true} Title="Make" />
@@ -246,6 +253,8 @@ const ScanDcodeArr: React.FC<ScanProps> = ({
                   <HeaderAndValue Title={item.system} />
                   <HeaderAndValue Title={item.pid} />
                   <HeaderAndValue Title={item.data} />
+                  {hasLiveValues && <HeaderAndValue Title={item.parameterName ?? ''} />}
+                  {hasLiveValues && <HeaderAndValue Title={item.decodedValue ?? ''} />}
                   <HeaderAndValue Title={item.header} />
                   <HeaderAndValue Title={item.protocol} />
                   <HeaderAndValue Title={item.make} />
